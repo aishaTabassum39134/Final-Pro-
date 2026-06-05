@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <h1>Blog Admin Panel</h1>
+        <div class="navbar-links" id="navLinks"></div>
+    </nav>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="glass-card stat-card">
+                <h3 id="statPosts">-</h3>
+                <p>Total Posts</p>
+            </div>
+            <div class="glass-card stat-card">
+                <h3 id="statUsers">-</h3>
+                <p>Total Users</p>
+            </div>
+            <div class="glass-card stat-card">
+                <h3 id="statComments">-</h3>
+                <p>Total Comments</p>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h2>Quick Actions</h2>
+            <br>
+            <a href="manage_posts.html" class="btn">📋 Manage Posts</a>
+            <a href="add_post.html" class="btn">➕ Add New Post</a>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        if(!Auth.isAdmin()) {
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const res = await apiCall('dashboard_stats.php');
+            if(res.status === 'success') {
+                document.getElementById('statPosts').textContent = res.data.posts;
+                document.getElementById('statUsers').textContent = res.data.users;
+                document.getElementById('statComments').textContent = res.data.comments;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <h1>Simple Blog</h1>
+        <div class="navbar-links" id="navLinks"></div>
+    </nav>
+
+    <div class="container auth-container">
+        <div class="glass-card">
+            <h2>Login</h2>
+            <div id="errorMsg" class="error-msg"></div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <input type="email" id="email" placeholder="Email" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="password" placeholder="Password" required>
+                </div>
+                <button type="submit" style="width: 100%">Login</button>
+            </form>
+            <p style="margin-top: 1rem; text-align: center;">
+                Don't have an account? <a href="register.html">Register</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            UI.hideAlerts();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            const res = await apiCall('login.php', {
+                method: 'POST',
+                body: JSON.stringify({ email, password })
+            });
+            
+            if(res.status === 'success') {
+                Auth.setUser(res.user);
+                window.location.href = res.user.role === 'admin' ? 'dashboard.html' : 'index.html';
+            } else {
+                UI.showError(res.message);
+            }
+        });
+    </script>
+</body>
+</html>

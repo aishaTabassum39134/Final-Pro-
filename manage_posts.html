@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Posts</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <h1>Blog Admin Panel</h1>
+        <div class="navbar-links" id="navLinks"></div>
+    </nav>
+
+    <div class="container">
+        <div class="glass-card">
+            <h2>📋 Manage Posts</h2>
+            <a href="add_post.html" class="btn" style="margin-bottom: 1rem;">➕ Add New Post</a>
+            
+            <table id="postsTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Title</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="4">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        if(!Auth.isAdmin()) {
+            window.location.href = 'login.html';
+        }
+
+        async function loadPosts() {
+            const tbody = document.querySelector('#postsTable tbody');
+            const res = await apiCall('get_posts.php');
+            
+            if(res.status === 'success' && res.data.length > 0) {
+                tbody.innerHTML = res.data.map(post => `
+                    <tr>
+                        <td>${post.id}</td>
+                        <td>${post.title}</td>
+                        <td>${post.created_at}</td>
+                        <td>
+                            <a href="edit_post.html?id=${post.id}" class="btn" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">✏️ Edit</a>
+                            <button onclick="deletePost(${post.id})" class="btn btn-danger" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">🗑️ Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } else {
+                tbody.innerHTML = '<tr><td colspan="4">No posts found.</td></tr>';
+            }
+        }
+
+        async function deletePost(id) {
+            if(!confirm('Are you sure you want to delete this post?')) return;
+            
+            const res = await apiCall('delete_post.php', {
+                method: 'POST',
+                body: JSON.stringify({ id })
+            });
+            
+            if(res.status === 'success') {
+                loadPosts();
+            } else {
+                alert(res.message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadPosts);
+    </script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Post</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <h1>Blog Admin Panel</h1>
+        <div class="navbar-links" id="navLinks"></div>
+    </nav>
+
+    <div class="container">
+        <div class="glass-card">
+            <h2>✏️ Edit Post</h2>
+            <div id="errorMsg" class="error-msg"></div>
+            <div id="successMsg" class="success-msg"></div>
+
+            <form id="editPostForm">
+                <div class="form-group">
+                    <input type="text" id="title" required>
+                </div>
+                <div class="form-group">
+                    <textarea id="content" rows="10" required></textarea>
+                </div>
+                <button type="submit">Update Post</button>
+                <a href="manage_posts.html" class="btn" style="background: var(--text-muted);">Cancel</a>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        if(!Auth.isAdmin()) {
+            window.location.href = 'login.html';
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const postId = urlParams.get('id');
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if(!postId) {
+                window.location.href = 'manage_posts.html';
+                return;
+            }
+
+            const res = await apiCall(`get_post.php?id=${postId}`);
+            if(res.status === 'success') {
+                document.getElementById('title').value = res.data.title;
+                document.getElementById('content').value = res.data.content;
+            } else {
+                UI.showError(res.message);
+            }
+        });
+
+        document.getElementById('editPostForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            UI.hideAlerts();
+            
+            const title = document.getElementById('title').value;
+            const content = document.getElementById('content').value;
+            
+            const res = await apiCall('edit_post.php', {
+                method: 'POST',
+                body: JSON.stringify({ id: postId, title, content })
+            });
+            
+            if(res.status === 'success') {
+                UI.showSuccess(res.message);
+            } else {
+                UI.showError(res.message);
+            }
+        });
+    </script>
+</body>
+</html>

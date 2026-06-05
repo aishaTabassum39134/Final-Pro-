@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <h1>Simple Blog</h1>
+        <div class="navbar-links" id="navLinks"></div>
+    </nav>
+
+    <div class="container auth-container">
+        <div class="glass-card">
+            <h2>Register</h2>
+            <div id="errorMsg" class="error-msg"></div>
+            <div id="successMsg" class="success-msg"></div>
+            
+            <form id="registerForm">
+                <div class="form-group">
+                    <input type="text" id="username" placeholder="Username" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" id="email" placeholder="Email" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="password" placeholder="Password" required>
+                </div>
+                <button type="submit" style="width: 100%">Register</button>
+            </form>
+            <p style="margin-top: 1rem; text-align: center;">
+                Already have an account? <a href="login.html">Login</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            UI.hideAlerts();
+            
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            const res = await apiCall('register.php', {
+                method: 'POST',
+                body: JSON.stringify({ username, email, password })
+            });
+            
+            if(res.status === 'success') {
+                UI.showSuccess(res.message);
+                setTimeout(() => window.location.href = 'login.html', 1500);
+            } else {
+                UI.showError(res.message);
+            }
+        });
+    </script>
+</body>
+</html>

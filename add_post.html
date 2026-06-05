@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Post</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <h1>Blog Admin Panel</h1>
+        <div class="navbar-links" id="navLinks"></div>
+    </nav>
+
+    <div class="container">
+        <div class="glass-card">
+            <h2>➕ Add New Post</h2>
+            <div id="errorMsg" class="error-msg"></div>
+            <div id="successMsg" class="success-msg"></div>
+
+            <form id="addPostForm">
+                <div class="form-group">
+                    <input type="text" id="title" placeholder="Post Title" required>
+                </div>
+                <div class="form-group">
+                    <textarea id="content" rows="10" placeholder="Write your post content here..." required></textarea>
+                </div>
+                <button type="submit">Publish Post</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        if(!Auth.isAdmin()) {
+            window.location.href = 'login.html';
+        }
+
+        document.getElementById('addPostForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            UI.hideAlerts();
+            
+            const title = document.getElementById('title').value;
+            const content = document.getElementById('content').value;
+            const user = Auth.getUser();
+            
+            const res = await apiCall('add_post.php', {
+                method: 'POST',
+                body: JSON.stringify({ title, content, user_id: user.id })
+            });
+            
+            if(res.status === 'success') {
+                UI.showSuccess(res.message);
+                document.getElementById('addPostForm').reset();
+            } else {
+                UI.showError(res.message);
+            }
+        });
+    </script>
+</body>
+</html>
